@@ -1,23 +1,31 @@
-import type { LicenseActivationInput, LicenseDeactivationInput, PaymugLicenseAction, PaymugLicenseResponse } from "./types";
-import { parsePaymugLicenseResponse } from "./utils";
+import type { LicenseActivationInput, LicenseApiAction, LicenseApiResponse, LicenseDeactivationInput } from "./types";
+import { parseLicenseApiResponse } from "./utils";
 
-export const PAYMUG_BASE_URL = "https://app.paymug.co";
+export const LICENSE_SERVER_URL = "https://licenses.dennis.gt";
 
-export async function callPaymugLicenseApi(
-	action: PaymugLicenseAction,
-	input: LicenseActivationInput | LicenseDeactivationInput,
-): Promise<PaymugLicenseResponse> {
+export type LicenseHashValidationInput = {
+	licenseKeyHash: string;
+	productId: string;
+	instanceId: string;
+	instanceUrl: string;
+	appVersion: string;
+};
+
+export async function callLicenseApi(
+	action: LicenseApiAction,
+	input: LicenseActivationInput | LicenseDeactivationInput | LicenseHashValidationInput,
+): Promise<LicenseApiResponse> {
 	let response: Response;
 
 	try {
-		response = await fetch(`${PAYMUG_BASE_URL}/api/v1/licenses/${action}`, {
+		response = await fetch(`${LICENSE_SERVER_URL}/api/v1/licenses/${action}`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(input),
 			signal: AbortSignal.timeout(15_000),
 		});
 	} catch {
-		throw new Error("Unable to reach Paymug. Try again later.");
+		throw new Error("Unable to reach the license server. Try again later.");
 	}
 
 	if (!response.ok) {
@@ -25,17 +33,17 @@ export async function callPaymugLicenseApi(
 			throw new Error("This license is active on another installation. Deactivate it there before retrying.");
 		}
 		if (response.status === 401 || response.status === 403) {
-			throw new Error("Paymug rejected this license key.");
+			throw new Error("The license server rejected this license key.");
 		}
 		if (response.status >= 500) {
-			throw new Error("Paymug is temporarily unavailable. Try again later.");
+			throw new Error("License server is temporarily unavailable. Try again later.");
 		}
-		throw new Error("Paymug could not process this license request.");
+		throw new Error("License server could not process this request.");
 	}
 
 	try {
-		return parsePaymugLicenseResponse(await response.json());
+		return parseLicenseApiResponse(await response.json());
 	} catch {
-		throw new Error("Paymug returned an invalid license response");
+		throw new Error("License server returned an invalid response");
 	}
 }

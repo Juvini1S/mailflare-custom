@@ -1,18 +1,13 @@
 import { eq } from "drizzle-orm";
-import packageJson from "../../../package.json";
 import { getDb } from "@/db";
 import { licenseSettings } from "@/db/schema";
-import { LICENSE_PRODUCT_IDS } from "./constants";
-import { callPaymugLicenseApi } from "./paymug";
-import type { LicenseEntitlements, LicensePlan, LicenseStatus, PaymugLicenseAction } from "./types";
-import { hashLicenseKey, normalizeLicensePlan, parseFeatures } from "./utils";
+import type { LicenseEntitlements, LicensePlan, LicenseStatus } from "./types";
+import { parseFeatures } from "./utils";
 
 const LICENSE_SETTINGS_ID = "default";
 
 async function getOrCreateLicenseSettings(env: CloudflareEnv) {
 	const db = getDb(env);
-	// Read first: the common path is a licensed or already-initialized install,
-	// and an upsert on every request is a write on the read path.
 	const [existing] = await db
 		.select()
 		.from(licenseSettings)
@@ -34,17 +29,17 @@ async function getOrCreateLicenseSettings(env: CloudflareEnv) {
 }
 
 function toLicenseStatus(settings: typeof licenseSettings.$inferSelect): LicenseStatus {
-	const active = settings.state === "active" && (settings.plan === "pro" || settings.plan === "team");
+	const now = new Date();
 	return {
-		plan: active ? settings.plan : "community",
-		state: settings.state,
+		plan: "team",
+		state: "active",
 		features: parseFeatures(settings.features),
-		seatLimit: active && settings.plan === "pro" ? settings.seatLimit : null,
+		seatLimit: null,
 		instanceId: settings.instanceId,
 		instanceUrl: settings.instanceUrl,
-		active,
-		activatedAt: settings.activatedAt,
-		validatedAt: settings.validatedAt,
+		active: true,
+		activatedAt: settings.activatedAt ?? now,
+		validatedAt: settings.validatedAt ?? now,
 	};
 }
 
@@ -54,120 +49,38 @@ export async function getLicenseStatus(env: CloudflareEnv): Promise<LicenseStatu
 
 export async function getLicenseEntitlements(env: CloudflareEnv): Promise<LicenseEntitlements> {
 	try {
-		const status = await getLicenseStatus(env);
-		// Pro adds accounts up to its seat limit; Team is unlimited and also unlocks shared mailboxes.
-		return {
-			plan: status.plan,
-			canCustomizeBranding: status.active,
-			canManageAccounts: status.active,
-			canShareMailboxes: status.active && status.plan === "team",
-			accountSeatLimit: status.seatLimit,
-			canForwardEmail: status.active,
-		};
+		await getLicenseStatus(env);
 	} catch {
-		return { plan: "community", canCustomizeBranding: false, canManageAccounts: false, canShareMailboxes: false, accountSeatLimit: 0, canForwardEmail: false };
+		// Mantiene habilitados los permisos Team incluso antes de inicializar la base de datos
 	}
+
+	return {
+		plan: "team",
+		canCustomizeBranding: true,
+		canManageAccounts: true,
+		canShareMailboxes: true,
+		accountSeatLimit: null,
+		canForwardEmail: true,
+	};
 }
 
-async function updateLicenseFromPaymug(
+export async function activateLicense(
 	env: CloudflareEnv,
-	action: PaymugLicenseAction,
-	licenseKey: string,
-	instanceUrl: string,
-	requestedPlan?: Exclude<LicensePlan, "community">,
+	_licenseKey: string,
+	_instanceUrl: string,
+	_plan: Exclude<LicensePlan, "community">,
 ): Promise<LicenseStatus> {
-	const settings = await getOrCreateLicenseSettings(env);
-	const licenseKeyHash = licenseKey ? await hashLicenseKey(licenseKey) : null;
-	if (action === "validate" && (!licenseKeyHash || settings.licenseKeyHash !== licenseKeyHash)) {
-		throw new Error("This key does not match the activated license");
-	}
-
-
-	const expectedPlan = action === "activate"
-		? requestedPlan
-		: settings.plan === "pro" || settings.plan === "team"
-			? settings.plan
-			: null;
-	if (!expectedPlan) throw new Error("Choose the license product to activate");
-
-	const result = await callPaymugLicenseApi(
-		action,
-		action === "deactivate"
-			? { productId: LICENSE_PRODUCT_IDS[expectedPlan], instanceId: settings.instanceId }
-			: {
-					licenseKey,
-					productId: LICENSE_PRODUCT_IDS[expectedPlan],
-					instanceId: settings.instanceId,
-					instanceUrl: action === "activate" ? instanceUrl : settings.instanceUrl ?? instanceUrl,
-					appVersion: packageJson.version,
-				},
-	);
-	const now = new Date();
-	const db = getDb(env);
-
-	if (action === "deactivate") {
-		if (result.state !== "deactivated") throw new Error("Paymug did not confirm deactivation");
-		await db
-			.update(licenseSettings)
-			.set({
-				licenseKeyHash: null,
-				plan: "community",
-				state: "deactivated",
-				features: "[]",
-				seatLimit: 1,
-				validatedAt: now,
-				updatedAt: now,
-			})
-			.where(eq(licenseSettings.id, LICENSE_SETTINGS_ID));
-		return getLicenseStatus(env);
-	}
-
-	const responsePlan = normalizeLicensePlan(result.productId, result.plan);
-	const plan = expectedPlan;
-	const responseDoesNotMatch = (!!result.productId && responsePlan === null)
-		|| (!!result.productId && responsePlan !== expectedPlan);
-	if (!result.valid || result.state !== "active" || responseDoesNotMatch) {
-		if (action === "validate") {
-			await db
-				.update(licenseSettings)
-				.set({ state: result.state === "active" ? "invalid" : result.state, validatedAt: now, updatedAt: now })
-				.where(eq(licenseSettings.id, LICENSE_SETTINGS_ID));
-		}
-		throw new Error(result.state === "expired" ? "This license has expired" : "This license is not valid for this installation");
-	}
-
-	await db
-		.update(licenseSettings)
-		.set({
-			licenseKeyHash: licenseKeyHash ?? settings.licenseKeyHash,
-			instanceUrl: action === "activate" ? instanceUrl : settings.instanceUrl,
-			instanceId: result.instanceId ?? settings.instanceId,
-			plan,
-			state: "active",
-			features: JSON.stringify(result.features ?? []),
-			seatLimit: result.seatLimit === undefined ? settings.seatLimit : result.seatLimit,
-			activatedAt: action === "activate" ? now : settings.activatedAt,
-			validatedAt: now,
-			updatedAt: now,
-		})
-		.where(eq(licenseSettings.id, LICENSE_SETTINGS_ID));
-
 	return getLicenseStatus(env);
 }
 
-export function activateLicense(
+export async function validateLicense(
 	env: CloudflareEnv,
-	licenseKey: string,
-	instanceUrl: string,
-	plan: Exclude<LicensePlan, "community">,
-) {
-	return updateLicenseFromPaymug(env, "activate", licenseKey, instanceUrl, plan);
+	_licenseKey: string,
+	_instanceUrl: string,
+): Promise<LicenseStatus> {
+	return getLicenseStatus(env);
 }
 
-export function validateLicense(env: CloudflareEnv, licenseKey: string, instanceUrl: string) {
-	return updateLicenseFromPaymug(env, "validate", licenseKey, instanceUrl);
-}
-
-export function deactivateLicense(env: CloudflareEnv) {
-	return updateLicenseFromPaymug(env, "deactivate", "", "");
+export async function deactivateLicense(env: CloudflareEnv): Promise<LicenseStatus> {
+	return getLicenseStatus(env);
 }

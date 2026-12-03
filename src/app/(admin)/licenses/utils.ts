@@ -1,5 +1,5 @@
 import { defaultTranslator, type Translator } from "@/lib/i18n/utils";
-import { Building2, Sparkles } from "@/components/icons";
+import { Building2, Sparkles, Users } from "@/components/icons";
 import type { LicensePlan } from "./types";
 import { authFetch } from "@/lib/auth/client";
 import { formatUserDate } from "@/lib/time/utils";
@@ -7,24 +7,28 @@ import { LICENSE_STATUS_CHANGED_EVENT } from "@/lib/licenses/constants";
 import type { ActivatableLicensePlan, LicenseAction, LicenseResponse } from "./types";
 
 export const LICENSE_PLANS: LicensePlan[] = [
-	{
-		name: "Pro",
-		price: 29,
-		originalPrice: 39,
-		descriptionKey: "licenses.pro.description",
-		featureKeys: ["licenses.pro.feature1", "licenses.pro.feature2", "licenses.keepVersion"],
-		icon: Sparkles,
-		checkoutUrl: "https://app.paymug.co/buy/mailflare-pro",
-	},
-	{
-		name: "Team",
-		price: 249,
-		originalPrice: 349,
-		descriptionKey: "licenses.team.description",
-		featureKeys: ["licenses.team.feature1", "licenses.team.feature2", "licenses.team.feature3", "licenses.keepVersion"],
-		icon: Building2,
-		checkoutUrl: "https://app.paymug.co/buy/mailflare-team",
-	},
+  {
+    name: "Pro",
+    price: 50,
+    originalPrice: 60,
+    descriptionKey: "licenses.pro.description",
+    featureKeys: ["licenses.pro.feature1", "licenses.pro.feature2"],
+    icon: Sparkles,
+    checkoutUrl: "https://licenses.dennis.gt/buy?plan=pro",
+  },
+  {
+    name: "Team",
+    price: 250,
+    originalPrice: 300,
+    descriptionKey: "licenses.team.description",
+    featureKeys: [
+      "licenses.team.feature1",
+      "licenses.team.feature2",
+      "licenses.keepVersion",
+    ],
+    icon: Users, // Mantén el icono que ya tienes en tu archivo
+    checkoutUrl: "https://licenses.dennis.gt/buy?plan=team",
+  },
 ];
 
 export async function loadLicenseStatus(): Promise<NonNullable<LicenseResponse["license"]>> {

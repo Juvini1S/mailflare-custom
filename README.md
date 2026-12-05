@@ -1,14 +1,13 @@
 <img src="public/icon-192.png" alt="QuetzalMail" width="96" />
 
-
 # QuetzalMail
 
-A self-hosted alternative to Google Workspace: **custom domain email**, **calendar, Drive, booking** and **built-in AI agents**. For people and teams who want their own mail on Cloudflare, Docker or Vercel.
+A self-hosted alternative to Google Workspace: **custom domain email**, **calendar, Drive, booking** and **built-in AI agents**. Built for individuals and teams who want full ownership of their email on Cloudflare, Docker, or Vercel.
 
-**Don't want to manage a deployment?** Try [QuetzalMail Cloud](https://quetzalmail.dennis.gt?ref=github), with high-deliverability email.
+**Need custom branding, multi-account management, or hands-free installation?** Check out [QuetzalMail Pro & Team licenses and setup services](https://quetzalmail.dennis.gt).
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Juvini1S/quetzalmail) 
-<a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail&amp;env=CRON_SECRET&amp;envDescription=See%20docs%2Fdeploy-vercel.md&amp;envLink=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail%2Fblob%2Fmain%2Fdocs%2Fdeploy-vercel.md" rel="nofollow"><img src="https://camo.githubusercontent.com/ff0e5692ba93a62d065d9523e5a7e15ed5e2e15a2866758b3276a4f7b77eaac6/68747470733a2f2f76657263656c2e636f6d2f627574746f6e" alt="Deploy with Vercel" data-canonical-src="https://vercel.com/button" style="max-width: 100%;height: 39px;"></a>
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Juvini1S/quetzalmail)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail&env=CRON_SECRET&envDescription=See%20docs%2Fdeploy-vercel.md&envLink=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail%2Fblob%2Fmain%2Fdocs%2Fdeploy-vercel.md)
 
 ## Screenshots
 
@@ -29,7 +28,7 @@ A self-hosted alternative to Google Workspace: **custom domain email**, **calend
 
 | Feature | What you get |
 | --- | --- |
-| Email | Personal or shared mailboxes on your domain, with access you control. Send and receive with Cloudflare Email, Resend or Amazon SES. |
+| Email | Personal or shared mailboxes on your domain, with access you control. Send and receive with Cloudflare Email, Resend, Amazon SES, or custom SMTP relay (Docker). |
 | Routing rules | Store, forward, reject or sort incoming mail, including one rule for newsletters and promotions. |
 | Calendar | Repeating events with time zones. Attendees get email invitations. |
 | Booking | A public link so anyone can book a free time on your calendar. |
@@ -42,6 +41,16 @@ A self-hosted alternative to Google Workspace: **custom domain email**, **calend
 | Hosting | Cloudflare Workers, one Docker container, or Vercel. |
 
 QuetzalMail supports 34 languages: English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, Nederlands, Polski, Українська, Русский, Türkçe, 中文（简体）, 日本語, 한국어, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, हिन्दी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, සිංහල, Kiswahili, Hausa, plus العربية, اردو and فارسی (right-to-left).
+
+## Licenses & setup support
+
+The Community edition is free and open-source under GNU AGPL-3.0. Optional commercial licenses and installation services help fund ongoing development:
+
+- **Pro:** Custom branding, email forwarding, and multi-account seats (2 to 8 accounts).
+- **Team:** Everything in Pro, unlimited accounts, shared mailboxes, and booking co-hosts (monthly, yearly, or lifetime).
+- **Setup support:** Paid end-to-end deployment assistance on your VPS, Cloudflare, or Docker environment.
+
+View plans and documentation at [quetzalmail.dennis.gt](https://quetzalmail.dennis.gt).
 
 ## Cost
 
@@ -61,7 +70,7 @@ New Amazon SES accounts start in a sandbox. Ask AWS for production access to lif
 You need:
 
 - A Cloudflare account with your domain on it.
-- A [Cloudflare API token](https://github.com/Juvini1S/quetzalmail/issues/24#issuecomment-5523686105) for `CF_TOKEN` (**required**) with these permissions:
+- A [Cloudflare API token](https://dash.cloudflare.com/profile/api-tokens) for `CF_TOKEN` (**required**) with these permissions:
   - All accounts: Email Sending:Edit, DNS Settings:Edit, Email Routing Addresses:Edit
   - All zones: DNS Settings:Edit, Email Routing Rules:Edit, Zone Settings:Edit, DNS:Edit
 
@@ -80,7 +89,7 @@ Details: [Cloudflare guide](docs/deploy-cloudflare.md). Problems: [troubleshooti
 Runs as one container on any server, with SQLite and local files.
 
 ```bash
-git clone https://github.com/Juvini1S/quetzalmail && cd quetzalmail
+git clone [https://github.com/Juvini1S/quetzalmail](https://github.com/Juvini1S/quetzalmail) && cd quetzalmail
 cp .env.docker.example .env.docker
 docker compose up -d --build
 ```
@@ -109,7 +118,7 @@ Next: [Vercel guide](docs/deploy-vercel.md).
 Paste this into an AI agent that has terminal access (Claude Code, Codex, Cursor and similar):
 
 ```text
-Install QuetzalMail for me from https://github.com/Juvini1S/quetzalmail on my Cloudflare account.
+Install QuetzalMail for me from [https://github.com/Juvini1S/quetzalmail](https://github.com/Juvini1S/quetzalmail) on my Cloudflare account.
 
 1. Read README.md, docs/deploy-cloudflare.md and wrangler.jsonc first.
 2. Ask me for my Cloudflare account ID and two API tokens, using a secret input:
@@ -185,6 +194,8 @@ A schema change needs a migration for each database type. See [migrations](docs/
 - [API and integrations](docs/api.md)
 - [Interface languages](docs/localization.md)
 
-## License
+## License & attribution
 
-See [LICENSE](LICENSE).
+QuetzalMail is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](LICENSE) for the full text.
+
+QuetzalMail is a modified fork of [Mailflare](https://github.com/hieunc229/mailflare) by `hieunc229`. Original copyright notices and a summary of modifications are documented in [NOTICE](NOTICE).

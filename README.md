@@ -89,7 +89,7 @@ Details: [Cloudflare guide](docs/deploy-cloudflare.md). Problems: [troubleshooti
 Runs as one container on any server, with SQLite and local files.
 
 ```bash
-git clone [https://github.com/Juvini1S/quetzalmail](https://github.com/Juvini1S/quetzalmail) && cd quetzalmail
+git clone https://github.com/Juvini1S/quetzalmail && cd quetzalmail
 cp .env.docker.example .env.docker
 docker compose up -d --build
 ```
@@ -118,7 +118,7 @@ Next: [Vercel guide](docs/deploy-vercel.md).
 Paste this into an AI agent that has terminal access (Claude Code, Codex, Cursor and similar):
 
 ```text
-Install QuetzalMail for me from [https://github.com/Juvini1S/quetzalmail](https://github.com/Juvini1S/quetzalmail) on my Cloudflare account.
+Install QuetzalMail for me from https://github.com/Juvini1S/quetzalmail on my Cloudflare account.
 
 1. Read README.md, docs/deploy-cloudflare.md and wrangler.jsonc first.
 2. Ask me for my Cloudflare account ID and two API tokens, using a secret input:

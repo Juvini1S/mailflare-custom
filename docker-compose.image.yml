@@ -4,15 +4,15 @@
 # Upgrade: docker compose -f docker-compose.image.yml pull && docker compose -f docker-compose.image.yml up -d
 # To build from source instead, use docker-compose.yml.
 services:
-  mailflare:
-    image: ghcr.io/hieunc229/mailflare:latest
+  quetzalmail:
+    image: ghcr.io/juvini1s/quetzalmail:latest
     restart: unless-stopped
     ports:
       - "3000:3000"   # web app and JMAP
       - "25:25"       # inbound SMTP (point your domain's MX here)
     env_file: .env.docker
     volumes:
-      - mailflare-data:/data
+      - quetzalmail-data:/data
 
 volumes:
-  mailflare-data:
+  quetzalmail-data:

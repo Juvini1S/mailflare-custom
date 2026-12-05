@@ -7,7 +7,7 @@ Choose which service carries mail, **per domain**, separately for receiving and 
 | **Receiving** | Email Routing (default) | `email.received` webhook | S3 + SNS notification |
 | **Sending** | Cloudflare Email Sending | Resend API | SESv2 API |
 
-Your mail data stays in your own database and file storage. DNS stays on Cloudflare in every combination when Mailflare manages it. A domain can be receive-only or send-only (**Not selected**).
+Your mail data stays in your own database and file storage. DNS stays on Cloudflare in every combination when QuetzalMail manages it. A domain can be receive-only or send-only (**Not selected**).
 
 ## Providers
 

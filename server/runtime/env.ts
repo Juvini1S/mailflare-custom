@@ -25,12 +25,12 @@ export function createNodeRuntime(): NodeRuntime {
 	mkdirSync(join(dataDir, "blobs"), { recursive: true });
 
 	// DATABASE_URL moves the data to PostgreSQL, MySQL or libSQL; otherwise it lives in a local SQLite file.
-	const database = getDatabaseConfig({}).driver === "d1" ? openSqliteDatabase(join(dataDir, "mailflare.sqlite")) : undefined;
+	const database = getDatabaseConfig({}).driver === "d1" ? openSqliteDatabase(join(dataDir, "quetzalmail.sqlite")) : undefined;
 	const bucket = openFileBucket(join(dataDir, "blobs"));
 	const mailer = openMailer(mailerConfigFromEnv());
-	const inboundQueue = openQueue("mailflare-inbound");
-	const outboundQueue = openQueue("mailflare-outbound");
-	const agentQueue = openQueue("mailflare-agent");
+	const inboundQueue = openQueue("quetzalmail-inbound");
+	const outboundQueue = openQueue("quetzalmail-outbound");
+	const agentQueue = openQueue("quetzalmail-agent");
 	const realtime = new RealtimeHubRegistry();
 	const publicDir = resolve(optional("PUBLIC_DIR") ?? "./public");
 
@@ -70,7 +70,7 @@ export function createNodeRuntime(): NodeRuntime {
 		GITHUB_UPDATE_REF: optional("GITHUB_UPDATE_REF"),
 		GITHUB_UPDATE_REPO: optional("GITHUB_UPDATE_REPO"),
 		// Marks the runtime for the few places that must behave differently.
-		MAILFLARE_RUNTIME: "node",
+		QUETZALMAIL_RUNTIME: "node",
 		APP_URL: optional("APP_URL")?.replace(/\/$/, ""),
 		// Whether a reverse proxy sits in front: its x-forwarded-proto is then trusted (server/index.ts).
 		TRUST_PROXY: optional("TRUST_PROXY"),

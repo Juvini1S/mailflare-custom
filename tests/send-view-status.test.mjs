@@ -73,7 +73,7 @@ await build({
 
 			export async function messagesChanged() {
 				await act(async () => {
-					window.dispatchEvent(new window.Event("mailflare:messages-changed"));
+					window.dispatchEvent(new window.Event("quetzalmail:messages-changed"));
 				});
 				await settle();
 			}
@@ -130,8 +130,8 @@ function prepare({ pathname, responses = [] }) {
 function trackMessagesChanged(t) {
 	const seen = [];
 	const listener = () => { seen.push("changed"); };
-	window.addEventListener("mailflare:messages-changed", listener);
-	t.after(() => window.removeEventListener("mailflare:messages-changed", listener));
+	window.addEventListener("quetzalmail:messages-changed", listener);
+	t.after(() => window.removeEventListener("quetzalmail:messages-changed", listener));
 	return seen;
 }
 

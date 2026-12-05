@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
-const STORAGE_KEY = "mailflare-latest-messages-first";
-const CHANGE_EVENT = "mailflare:latest-messages-first-changed";
+const STORAGE_KEY = "quetzalmail-latest-messages-first";
+const CHANGE_EVENT = "quetzalmail:latest-messages-first-changed";
 
 function readStored(): boolean {
 	try {

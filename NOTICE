@@ -1,0 +1,22 @@
+QuetzalMail
+Copyright (C) 2026 Dennis Sánchez
+
+This software is a modified derivative work based on Mailflare
+(https://github.com/hieunc229/mailflare), originally created by hieunc229
+and its contributors. Original copyright notices and the GNU Affero General
+Public License v3.0 (AGPL-3.0) remain intact.
+
+Summary of prominent modifications (2026):
+- Rebranded application, configuration variables, HTTP headers, and
+  Cloudflare Email Relay worker from Mailflare to QuetzalMail.
+- Integrated custom QuetzalMail license verification server and billing plans.
+- Updated localized copy and deployment configuration for QuetzalMail.
+
+License:
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, version 3 of the License. See the LICENSE file in this
+repository for the full text.
+
+Corresponding Source (AGPL-3.0 Section 13):
+https://github.com/Juvini1S/quetzalmail

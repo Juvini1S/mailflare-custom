@@ -14,8 +14,8 @@ export function useCustomFolderConfig(folderId: string): MessageFolderConfig {
 
 	useEffect(() => {
 		const reload = () => setRevision((value) => value + 1);
-		window.addEventListener("mailflare:folders-changed", reload);
-		return () => window.removeEventListener("mailflare:folders-changed", reload);
+		window.addEventListener("quetzalmail:folders-changed", reload);
+		return () => window.removeEventListener("quetzalmail:folders-changed", reload);
 	}, []);
 
 	useEffect(() => {

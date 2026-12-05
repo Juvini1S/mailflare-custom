@@ -125,8 +125,8 @@
     {
       "name": "0012_add_app_settings.sql",
       "statements": [
-        "CREATE TABLE `app_settings` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`app_name` text DEFAULT 'Mailflare' NOT NULL,\n\t`icon_key` text,\n\t`updated_at` integer NOT NULL\n);",
-        "INSERT INTO `app_settings` (`id`, `app_name`, `updated_at`)\nVALUES ('default', 'Mailflare', unixepoch());"
+        "CREATE TABLE `app_settings` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`app_name` text DEFAULT 'QuetzalMail' NOT NULL,\n\t`icon_key` text,\n\t`updated_at` integer NOT NULL\n);",
+        "INSERT INTO `app_settings` (`id`, `app_name`, `updated_at`)\nVALUES ('default', 'QuetzalMail', unixepoch());"
       ]
     },
     {

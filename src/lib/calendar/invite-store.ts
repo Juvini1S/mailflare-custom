@@ -136,8 +136,8 @@ export async function registerInboundInvite(env: CloudflareEnv, input: { userId:
 			await applyInviteReply(env, input.userId, input.senderAddress, invite);
 			return;
 		}
-		// Mailflare writes UID <event id>@mailflare; an invitation you sent yourself is already your own event.
-		const ownId = invite.uid.endsWith("@mailflare") ? invite.uid.slice(0, -"@mailflare".length) : null;
+		// QuetzalMail writes UID <event id>@quetzalmail; an invitation you sent yourself is already your own event.
+		const ownId = invite.uid.endsWith("@quetzalmail") ? invite.uid.slice(0, -"@quetzalmail".length) : null;
 		if (ownId) {
 			const [own] = await db.select({ id: calendarEvents.id }).from(calendarEvents).where(and(eq(calendarEvents.id, ownId), eq(calendarEvents.userId, input.userId))).limit(1);
 			if (own) return;
@@ -222,9 +222,9 @@ const REPLY_STATUS: Record<string, string> = { ACCEPTED: "accepted", TENTATIVE: 
  * occurrence (RECURRENCE-ID) is stored per occurrence; anything about the event as a whole updates the guest map.
  */
 async function applyInviteReply(env: CloudflareEnv, userId: string, senderAddress: string, invite: ParsedInvite): Promise<void> {
-	if (!invite.uid.endsWith("@mailflare")) return;
+	if (!invite.uid.endsWith("@quetzalmail")) return;
 	const db = getDb(env);
-	const eventId = invite.uid.slice(0, -"@mailflare".length);
+	const eventId = invite.uid.slice(0, -"@quetzalmail".length);
 	const [event] = await db.select().from(calendarEvents).where(and(eq(calendarEvents.id, eventId), eq(calendarEvents.userId, userId))).limit(1);
 	if (!event) return;
 	let guests: string[] = [];

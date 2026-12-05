@@ -94,16 +94,16 @@ export function useMessageCounts(mailboxId?: string | null, enabled = true) {
 		}
 		const unsubscribePending = subscribePendingOverlay(onPendingChange);
 		const unsubscribeMembership = subscribeMembership(onPendingChange);
-		window.addEventListener("mailflare:messages-changed", onMessagesChanged);
-		window.addEventListener("mailflare:message-counts-changed", onMessagesChanged);
-		window.addEventListener("mailflare:message-counts-delta", onMessageCountsDelta);
+		window.addEventListener("quetzalmail:messages-changed", onMessagesChanged);
+		window.addEventListener("quetzalmail:message-counts-changed", onMessagesChanged);
+		window.addEventListener("quetzalmail:message-counts-delta", onMessageCountsDelta);
 
 		return () => {
 			cancelled = true;
 			unregisterRefresh();
-			window.removeEventListener("mailflare:messages-changed", onMessagesChanged);
-			window.removeEventListener("mailflare:message-counts-changed", onMessagesChanged);
-			window.removeEventListener("mailflare:message-counts-delta", onMessageCountsDelta);
+			window.removeEventListener("quetzalmail:messages-changed", onMessagesChanged);
+			window.removeEventListener("quetzalmail:message-counts-changed", onMessagesChanged);
+			window.removeEventListener("quetzalmail:message-counts-delta", onMessageCountsDelta);
 			unsubscribePending();
 			unsubscribeMembership();
 			if (refreshTimer) window.clearTimeout(refreshTimer);

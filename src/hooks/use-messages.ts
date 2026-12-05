@@ -381,20 +381,20 @@ export function useMessages(
 		const unsubscribePending = subscribePendingOverlay(() => {
 			dispatch({ type: "update", updater: (current) => applyPendingToMessages(current) });
 		});
-		window.addEventListener("mailflare:messages-changed", onMessagesChanged);
-		window.addEventListener("mailflare:messages-changed", patchReadState);
-		window.addEventListener("mailflare:messages-changed", patchFieldState);
-		window.addEventListener("mailflare:messages-changed", patchRemovedState);
-		window.addEventListener("mailflare:messages-changed", patchRestoredState);
+		window.addEventListener("quetzalmail:messages-changed", onMessagesChanged);
+		window.addEventListener("quetzalmail:messages-changed", patchReadState);
+		window.addEventListener("quetzalmail:messages-changed", patchFieldState);
+		window.addEventListener("quetzalmail:messages-changed", patchRemovedState);
+		window.addEventListener("quetzalmail:messages-changed", patchRestoredState);
 
 		return () => {
 			cancelled = true;
 			unregisterRefresh();
-			window.removeEventListener("mailflare:messages-changed", onMessagesChanged);
-			window.removeEventListener("mailflare:messages-changed", patchReadState);
-			window.removeEventListener("mailflare:messages-changed", patchFieldState);
-			window.removeEventListener("mailflare:messages-changed", patchRemovedState);
-			window.removeEventListener("mailflare:messages-changed", patchRestoredState);
+			window.removeEventListener("quetzalmail:messages-changed", onMessagesChanged);
+			window.removeEventListener("quetzalmail:messages-changed", patchReadState);
+			window.removeEventListener("quetzalmail:messages-changed", patchFieldState);
+			window.removeEventListener("quetzalmail:messages-changed", patchRemovedState);
+			window.removeEventListener("quetzalmail:messages-changed", patchRestoredState);
 			unsubscribePending();
 			if (refreshTimer) window.clearTimeout(refreshTimer);
 		};

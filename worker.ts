@@ -29,7 +29,7 @@ import { hasValidSessionMutationOrigin } from "./src/lib/auth/origin";
 import {
 	getAccountForwardingDestination,
 	isForwardedMarkerValid,
-	MAILFLARE_FORWARDED_HEADER,
+	QUETZALMAIL_FORWARDED_HEADER,
 } from "./src/lib/email/account-forwarding";
 import { processAgentDraftJob } from "./src/lib/agent/jobs/utils";
 import { handleDavRequest, isDavPath } from "./src/lib/dav/handler";
@@ -68,9 +68,9 @@ export default {
 			}
 
 			const hub = env.REALTIME.getByName(user.id);
-			const hubRequest = new Request("https://mailflare-realtime/connect", request);
-			hubRequest.headers.set("X-Mailflare-Realtime-User", user.id);
-			hubRequest.headers.set("X-Mailflare-Realtime-Session", session.id);
+			const hubRequest = new Request("https://quetzalmail-realtime/connect", request);
+			hubRequest.headers.set("X-QuetzalMail-Realtime-User", user.id);
+			hubRequest.headers.set("X-QuetzalMail-Realtime-Session", session.id);
 			return hub.fetch(hubRequest);
 		}
 
@@ -88,7 +88,7 @@ export default {
 			// Domain routing rules are resolved here rather than in the queue because reject and
 			// forward can only be actioned on the live ForwardableEmailMessage.
 			const headerMap = Object.fromEntries(message.headers);
-			const alreadyForwarded = await isForwardedMarkerValid(env, message.headers.get(MAILFLARE_FORWARDED_HEADER), headerMap);
+			const alreadyForwarded = await isForwardedMarkerValid(env, message.headers.get(QUETZALMAIL_FORWARDED_HEADER), headerMap);
 			const decision = await resolveIncomingMail(env, message.from, message.to, {
 				subject: message.headers.get("subject"),
 				from: message.headers.get("from"),

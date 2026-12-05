@@ -15,15 +15,15 @@ jobs:
   update:
     runs-on: ubuntu-latest
     env:
-      UPDATE_SOURCE_REPOSITORY: ${{ vars.UPDATE_SOURCE_REPOSITORY || 'hieunc229/mailflare' }}
+      UPDATE_SOURCE_REPOSITORY: ${{ vars.UPDATE_SOURCE_REPOSITORY || 'Juvini1S/quetzalmail' }}
 
     steps:
       - name: Check update token
         env:
-          UPDATE_TOKEN: ${{ secrets.MAILFLARE_UPDATE_TOKEN }}
+          UPDATE_TOKEN: ${{ secrets.QUETZALMAIL_UPDATE_TOKEN }}
         run: |
           if [ -z "${UPDATE_TOKEN}" ]; then
-            echo "::error::Add MAILFLARE_UPDATE_TOKEN as a repository Actions secret."
+            echo "::error::Add QUETZALMAIL_UPDATE_TOKEN as a repository Actions secret."
             exit 1
           fi
 
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.MAILFLARE_UPDATE_TOKEN }}
+          token: ${{ secrets.QUETZALMAIL_UPDATE_TOKEN }}
 
       - name: Replace repository with upstream source
         env:
@@ -39,8 +39,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git config user.name "mailflare-update"
-          git config user.email "mailflare-update@users.noreply.github.com"
+          git config user.name "quetzalmail-update"
+          git config user.email "quetzalmail-update@users.noreply.github.com"
 
           upstream_url="https://github.com/${UPDATE_SOURCE_REPOSITORY}.git"
           if git remote get-url upstream >/dev/null 2>&1; then
@@ -77,7 +77,7 @@ jobs:
             echo "Repository is already up to date."
             exit 0
           fi
-          git commit -m "Update Mailflare from ${UPDATE_SOURCE_REPOSITORY}@${target}"
+          git commit -m "Update QuetzalMail from ${UPDATE_SOURCE_REPOSITORY}@${target}"
 
       - name: Push update
         run: |

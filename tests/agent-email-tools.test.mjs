@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const bundleDirectory = mkdtempSync(join(root, "node_modules", "mailflare-agent-bundle-"));
+const bundleDirectory = mkdtempSync(join(root, "node_modules", "quetzalmail-agent-bundle-"));
 await build({
 	stdin: {
 		contents: `
@@ -40,8 +40,8 @@ const { SqliteDatabase, applyMigrations, createAgentChatStream, runEmailTool, re
 after(() => rmSync(bundleDirectory, { recursive: true, force: true }));
 
 test("assistant reads mail, creates an editable reply draft, and invokes tools through chat", async (t) => {
-	const directory = mkdtempSync(join(tmpdir(), "mailflare-agent-"));
-	const database = new SqliteDatabase(join(directory, "mailflare.sqlite"));
+	const directory = mkdtempSync(join(tmpdir(), "quetzalmail-agent-"));
+	const database = new SqliteDatabase(join(directory, "quetzalmail.sqlite"));
 	t.after(() => {
 		database.db.close();
 		rmSync(directory, { recursive: true, force: true });
@@ -118,10 +118,10 @@ test("assistant reads mail, creates an editable reply draft, and invokes tools t
 	const draftEvents = (await new Response(drafted.stream).text()).trim().split("\n").map((line) => JSON.parse(line));
 	assert.ok(draftEvents.some((event) => event.type === "tool" && event.name === "draft_reply" && event.state === "complete" && event.result.draftId));
 	assert.equal(database.db.prepare("SELECT count(*) AS count FROM agent_send_approvals").get().count, 0);
-	globalThis.__mailflareNodeEnv = env;
-	t.after(() => { delete globalThis.__mailflareNodeEnv; });
+	globalThis.__quetzalmailNodeEnv = env;
+	t.after(() => { delete globalThis.__quetzalmailNodeEnv; });
 	const token = await createSession(env, "user-1");
-	const request = new Request("http://mailflare.local/api/agent/chat", { method: "POST", headers: { Origin: "http://mailflare.local", Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ mailboxId: "mailbox-1", text: "What arrived in my inbox?" }) });
+	const request = new Request("http://quetzalmail.local/api/agent/chat", { method: "POST", headers: { Origin: "http://quetzalmail.local", Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ mailboxId: "mailbox-1", text: "What arrived in my inbox?" }) });
 	const routeResponse = await postAgentChat(request);
 	assert.equal(routeResponse.status, 200);
 	const routeEvents = (await routeResponse.text()).trim().split("\n").map((line) => JSON.parse(line));

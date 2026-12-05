@@ -18,7 +18,7 @@ All files (raw mail, attachments, Drive, avatars, branding icons, JMAP uploads, 
 | --- | --- | --- |
 | `B2_KEY_ID` | `004abc...` | Application key ID |
 | `B2_APPLICATION_KEY` | `K004...` | Application key secret |
-| `B2_BUCKET` | `mailflare` | Bucket name |
+| `B2_BUCKET` | `quetzalmail` | Bucket name |
 | `B2_ENDPOINT` | `s3.us-west-004.backblazeb2.com` | S3-compatible endpoint from the bucket page; sets the region |
 
 ```bash
@@ -41,9 +41,9 @@ Rules:
 
 Test storage with `POST /api/v1/storage` (admin key with the `storage` scope) or the `manage_storage` MCP tool with `action: "test"`. It writes, reads and deletes a small object.
 
-## Updating Mailflare
+## Updating QuetzalMail
 
-1. Select **Update Mailflare** in the admin dashboard.
+1. Select **Update QuetzalMail** in the admin dashboard.
 2. Wait for the GitHub Action, then for the Cloudflare deployment. The new version is live only after Cloudflare finishes.
 3. Open or refresh **Admin settings**. If migrations are pending, select **Update database**.
 
@@ -68,10 +68,10 @@ The button runs `.github/workflows/deploy-update.yml` in your repository. It com
    | Cloudflare Worker | `GITHUB_UPDATE_TOKEN` | Secret | The token |
    | Cloudflare Worker | `GITHUB_UPDATE_REPO` | Variable | Your repository, `owner/repository` |
    | Cloudflare Worker | `GITHUB_UPDATE_REF` | Variable, optional | Branch to update; default branch if unset |
-   | GitHub → Actions | `MAILFLARE_UPDATE_TOKEN` | Secret | The same token |
-   | GitHub → Actions | `UPDATE_SOURCE_REPOSITORY` | Variable, optional | Upstream; default `hieunc229/mailflare` |
+   | GitHub → Actions | `QUETZALMAIL_UPDATE_TOKEN` | Secret | The same token |
+   | GitHub → Actions | `UPDATE_SOURCE_REPOSITORY` | Variable, optional | Upstream; default `Juvini1S/quetzalmail` |
 
-3. Check that `.github/workflows/deploy-update.yml` exists on the branch. If it is missing or older, copy the [current workflow](https://github.com/hieunc229/mailflare/blob/main/.github/workflows/deploy-update.yml) once by hand. A workflow cannot install itself.
+3. Check that `.github/workflows/deploy-update.yml` exists on the branch. If it is missing or older, copy the [current workflow](https://github.com/Juvini1S/quetzalmail/blob/main/.github/workflows/deploy-update.yml) once by hand. A workflow cannot install itself.
 
 ### Database migrations
 
@@ -90,7 +90,7 @@ Deploying and migrating are separate steps.
 
 ## Branding license
 
-Apply all migrations, then activate a Pro or Team key under **Admin → Licenses**. Mailflare sends the key to Paymug and stores only a one-way hash and the activation state.
+Apply all migrations, then activate a Pro or Team key under **Admin → Licenses**. QuetzalMail sends the key to the QuetzalMail license server (licenses.dennis.gt) and stores only a one-way hash and the activation state.
 
 ## Related
 
